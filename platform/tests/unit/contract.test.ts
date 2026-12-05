@@ -452,6 +452,17 @@ describe('what a node says it has (#23)', () => {
   });
 });
 
+it('keeps acceptance messages only when all checks pass', () => {
+  const message = 'Submitted answers — answer = 6';
+  const answers = check('kernel', 'accept', { verdict: { status: 'accept', reason: 'ok', message } });
+  expect(run(build(), answers, check('nanoda', 'accept'))).toEqual({ verdict: 'passed', reason: 'ok', message });
+  expect(run(build(), answers, check('nanoda', 'reject'))).toEqual({
+    verdict: 'rejected',
+    reason: 'nanoda_reject',
+    message: '',
+  });
+});
+
 describe('F-313-AC1: a failed step of submitted code says why, with the end of its log', () => {
   const tail = 'no module WindFireConfinement.Proof';
   // The build runs submitted code; the checks don't.

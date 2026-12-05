@@ -150,6 +150,7 @@ interface ChallengeSeed {
   description: string;
   module: string;
   theorem: string;
+  holes?: string;
   /** How the crowd leans: the chance a trade buys YES. */
   yesLean: number;
   /**
@@ -306,6 +307,24 @@ theorem counterexample : ∃ a b c : ℕ, 0 < a ∧ 0 < b ∧ 0 < c ∧ a ^ 3 + 
 end Challenges.FermatThree
 `,
   },
+  {
+    slug: 'least-square',
+    title: 'What is the least natural number whose square is at least 20?',
+    description:
+      'Give an explicit natural number and prove that its square is at least 20 and that it is the least such number.',
+    module: 'Challenges.LeastSquare',
+    theorem: 'Challenges.LeastSquare.target',
+    holes: 'Challenges.LeastSquare.answer',
+    yesLean: 0.9,
+    lean: `namespace Challenges.LeastSquare
+
+def answer : Nat := sorry
+
+theorem target : 20 ≤ answer * answer ∧ ∀ n : Nat, 20 ≤ n * n → answer ≤ n := sorry
+
+end Challenges.LeastSquare
+`,
+  },
 ];
 
 const COMMENTS = [
@@ -440,6 +459,22 @@ async function seedVerifier(admin: Account): Promise<Verifier> {
   const [judge] = verify.steps;
   const manifest = {
     ...standInWithExports,
+    parameters: {
+      ...standInWithExports.parameters,
+      challenge: {
+        ...standInWithExports.parameters.challenge,
+        fields: {
+          ...standInWithExports.parameters.challenge.fields,
+          holes: {
+            type: 'string' as const,
+            label: 'Answer holes',
+            format: 'text' as const,
+            optional: true,
+            maxLength: 2000,
+          },
+        },
+      },
+    },
     entrypoints: {
       ...standInWithExports.entrypoints,
       verify: {
@@ -486,7 +521,7 @@ async function seedChallenges(creators: Account[], verifierId: string) {
             repoUrl: seed.git?.repoUrl ?? CHALLENGE_REPO.repoUrl,
             commit: seed.git?.commit ?? CHALLENGE_REPO.commit,
           },
-          params: { module: seed.module, theorem: seed.theorem },
+          params: { module: seed.module, theorem: seed.theorem, ...(seed.holes ? { holes: seed.holes } : {}) },
         },
         createdBy: pick(creators).id,
       },
@@ -581,6 +616,7 @@ async function seedMarkets(
     ['goldbach-small', 7],
     // Solved: the passing submission resolves both of these YES.
     ['sum-of-odds', 7],
+    ['least-square', 14],
   ];
   // A later due date gives a proof more time, so the crowd leans further towards YES on it.
   const later = (slug: string, days: number) =>
@@ -888,6 +924,16 @@ async function seedSubmissions(open: SeededMarket[], people: Account[], bots: Ac
     [bySlug('sqrt-two-irrational'), people[3], 1, { verdict: 'rejected', reason: 'sorry' }],
     [bySlug('sqrt-two-irrational'), people[4], 1, { verdict: 'passed', reason: 'ok' }],
     [bySlug('sum-of-odds'), bots[0], 1, { verdict: 'passed', reason: 'ok' }],
+    [
+      bySlug('least-square'),
+      bots[0],
+      1,
+      {
+        verdict: 'passed',
+        reason: 'ok',
+        message: 'Submitted answers — Challenges.LeastSquare.answer = 5',
+      },
+    ],
     [bySlug('lonely-runner-8'), people[1], 1, { verdict: 'rejected', reason: 'statement_changed' }],
     [bySlug('lonely-runner-8'), bots[0], 2, { verdict: 'couldnt_finish', reason: 'timeout' }],
     [bySlug('collatz'), people[5], 1, { verdict: 'rejected', reason: 'disallowed_axiom' }],

@@ -31,6 +31,7 @@ export function decide(entry: Plan, reports: KeptReport[]): Verdict {
   if (rejected) return rejected;
   if (entry.error) return couldnt(entry.error.reason, entry.error.message);
   const by = byStep(reports);
+  const messages: string[] = [];
   for (const step of entry.steps) {
     const r = by.get(step.name);
     if (!r) return couldnt('verifier_error', `Step "${step.name}" had no input to run on.`);
@@ -43,8 +44,9 @@ export function decide(entry: Plan, reports: KeptReport[]): Verdict {
     if (!step.check) continue;
     if (!r.verdict) return couldnt('verifier_error', `The check "${step.name}" gave no verdict.`);
     if (r.verdict.status !== 'accept') return couldnt(r.verdict.reason, r.verdict.message);
+    if (r.verdict.message) messages.push(r.verdict.message);
   }
-  return { verdict: 'passed', reason: 'ok', message: '' };
+  return { verdict: 'passed', reason: 'ok', message: messages.join('\n').slice(0, 20_000) };
 }
 
 /**

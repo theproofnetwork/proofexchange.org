@@ -415,6 +415,18 @@ The Lean verifier: [theproofnetwork/lean-verifier](https://github.com/theproofne
 
 Every verifier has a manifest.
 
+### Questions with explicit answers (issue #34)
+
+The Lean verifier declares an optional `holes` challenge field. The platform stores and displays it with the
+other challenge parameters, which keeps the named holes part of the challenge's identity. The market still
+resolves YES when a submission proves the theorem and supplies accepted values for every named hole.
+
+The verifier checks the placeholder definitions when the challenge is created. For repository submissions and
+uploaded exports, a dedicated sandbox checks the original answer expressions alongside the statement comparison
+and kernel checks. Looking at the syntax ensures a proof of a computation's correctness still has to supply its
+result. The answer check uses the existing verification resource limits. A passing run keeps the check's answer
+preview in its verdict message, which the submission page renders as plain text.
+
 ## Stack
 
 This is the acceptodds stack.
