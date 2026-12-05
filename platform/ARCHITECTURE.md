@@ -181,6 +181,15 @@ The backend in detail, with its decisions and how to run it: [BACKEND.md](BACKEN
 The platform stores repositories as git bundles, copied when the challenge or the submission is made.
 What is in them is entirely the verifier's business.
 
+### Public code golf (issue #432)
+
+The [code golf verifier](https://github.com/theproofnetwork/code-golf-verifier) uses the existing verifier contract.
+`check_challenge` validates the public stdin/stdout suite and supplies it to each submission run, so the tests are
+fixed before trading opens. The challenge parameter `byte_limit` is exclusive. A trusted step counts the committed
+bytes of the single Python source file before any submitted code runs. Each test gets a fresh untrusted sandbox
+with its own stdin. A trusted check compares the captured stdout to the fixed expected bytes, so only output that
+matches every case can settle the market.
+
 ### Deprecated, not blocked, when a new version comes (issue #154)
 
 An admin deprecates a verifier (`PUT /api/v1/verifiers/{id}/deprecate`, `server/verifier-deprecation.ts`), usually
